@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complexe militaro-industriel Drôme–Ardèche</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,sans-serif;background:#2a2a2a;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding-bottom:40px;}
+
+h1{color:#e0d8c8;font-size:14px;font-weight:600;padding:10px 16px;text-align:center;letter-spacing:0.3px;background:#111;width:100%;border-bottom:2px solid #c0392b;}
+h1 small{display:block;font-size:10px;font-weight:400;color:#888;margin-top:2px;}
+
+.main{position:relative;width:100%;max-width:960px;background:#ede8df;overflow:hidden;}
+
+.zoom-bar{position:absolute;bottom:12px;right:12px;z-index:30;display:flex;flex-direction:column;gap:3px;}
+.z-btn{background:rgba(255,255,255,0.95);border:0.5px solid #aaa;border-radius:4px;width:30px;height:30px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#333;font-weight:500;user-select:none;}
+.z-btn:hover{background:#fff;}
+.z-info{background:rgba(255,255,255,0.88);border:0.5px solid #bbb;border-radius:4px;font-size:10px;color:#555;text-align:center;padding:3px 6px;}
+
+.legend{position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.97);border:0.5px solid #bbb;border-radius:7px;padding:8px 11px;z-index:25;font-size:10px;max-width:168px;}
+.legend h3{font-size:11px;font-weight:600;margin-bottom:6px;color:#111;}
+.ls{margin-bottom:4px;}
+.ls-t{font-size:9px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;border-top:0.5px solid #ddd;padding-top:3px;}
+.li{display:flex;align-items:center;gap:4px;margin-bottom:2px;color:#333;font-size:10px;}
+.lc{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.lsq{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+.ltr{font-size:9px;flex-shrink:0;}
+.lst{font-size:11px;flex-shrink:0;color:#b8860b;}
+.lpf{width:10px;height:10px;clip-path:polygon(50% 0%,100% 100%,0% 100%);flex-shrink:0;}
+
+.stats-box{position:absolute;bottom:8px;left:8px;background:rgba(255,255,255,0.97);border:0.5px solid #bbb;border-radius:7px;padding:8px 11px;z-index:25;font-size:10px;max-width:200px;}
+.stats-box h4{font-size:10px;font-weight:600;color:#111;margin-bottom:6px;border-bottom:0.5px solid #ddd;padding-bottom:4px;}
+.stat-row{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;}
+.stat-label{color:#555;}
+.stat-val{font-weight:600;color:#222;}
+
+.filters{position:absolute;top:8px;left:8px;z-index:25;display:flex;flex-direction:column;gap:3px;}
+.fb{background:rgba(255,255,255,0.95);border:0.5px solid #bbb;border-radius:4px;padding:4px 8px;font-size:10px;cursor:pointer;color:#333;transition:background 0.12s;white-space:nowrap;}
+.fb.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
+.fb:hover:not(.active){background:#fff;}
+
+.tt{position:absolute;background:rgba(10,10,10,0.96);color:#fff;padding:8px 11px;border-radius:6px;font-size:10px;line-height:1.55;pointer-events:none;z-index:40;max-width:260px;opacity:0;transition:opacity 0.1s;}
+.tt.vis{opacity:1;}
+.tt-n{font-weight:700;font-size:12px;margin-bottom:1px;}
+.tt-c{font-size:9px;opacity:0.65;text-transform:uppercase;letter-spacing:0.4px;}
+.tt-a{font-size:9px;color:#aee;margin-top:2px;}
+.tt-e{font-size:9px;font-weight:600;margin-top:2px;color:#90ee90;}
+.tt-p{font-size:9px;margin-top:2px;color:#ffd87a;}
+.tt-i{font-size:9px;margin-top:4px;border-top:0.5px solid rgba(255,255,255,0.2);padding-top:4px;opacity:0.9;line-height:1.5;}
+
+#svg-wrap{width:100%;cursor:grab;user-select:none;overflow:hidden;}
+#svg-wrap:active{cursor:grabbing;}
+svg{width:100%;display:block;}
+svg .s{cursor:pointer;transition:opacity 0.1s;}
+svg .s:hover{opacity:1!important;}
+
+/* ── TABLEAU ── */
+.tbl-wrap{width:100%;max-width:960px;margin-top:20px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.3);}
+.tbl-head{background:#111;color:#e0d8c8;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.tbl-head h2{font-size:13px;font-weight:600;}
+.tbl-search{padding:5px 9px;font-size:11px;border:0.5px solid #444;border-radius:4px;background:#222;color:#ddd;width:200px;}
+.tbl-search::placeholder{color:#666;}
+.tbl-filters{background:#1a1a1a;padding:7px 14px;display:flex;gap:5px;flex-wrap:wrap;}
+.tf{background:#2a2a2a;border:0.5px solid #444;border-radius:3px;padding:3px 8px;font-size:10px;color:#999;cursor:pointer;transition:all .12s;}
+.tf.on{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:600;}
+.tbl-scroll{overflow-x:auto;max-height:520px;overflow-y:auto;}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+thead th{background:#222;color:#e0d8c8;padding:7px 9px;text-align:left;position:sticky;top:0;z-index:3;white-space:nowrap;font-size:10px;font-weight:500;letter-spacing:.3px;}
+tbody tr{border-bottom:.5px solid #eee;}
+tbody tr:nth-child(even){background:#faf7f2;}
+tbody tr:hover{background:#f0ece2;}
+tbody td{padding:6px 9px;vertical-align:top;line-height:1.5;font-size:11px;}
+.badge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700;color:#fff;white-space:nowrap;}
+.gps{font-family:monospace;font-size:9px;color:#777;white-space:nowrap;}
+.inf{max-width:300px;font-size:10px;color:#333;line-height:1.55;}
+.nm{font-weight:600;min-width:150px;}
+.ad{font-size:10px;color:#555;min-width:130px;}
+.dr{font-size:10px;color:#444;min-width:110px;}
+</style>
+</head>
+<body>
+
+<h1>Complexe Militaro-Industriel — Drôme &amp; Ardèche</h1>
+
+<div class="main" id="main">
+
+  <div class="filters">
+    <button class="fb active" data-layer="all">Tout afficher</button>
+    <button class="fb" data-layer="industrie">⚙ Industrie</button>
+    <button class="fb" data-layer="armee">🪖 Forces armées</button>
+    <button class="fb" data-layer="police">🚔 Police / Gendarmerie</button>
+    <button class="fb" data-layer="prefecture">🏛 Préfectures</button>
+    <button class="fb" data-layer="tir">🎯 Clubs de tir</button>
+    <button class="fb" data-layer="classe">🎓 Formation défense</button>
+    <button class="fb" data-layer="snu">🎽 SNU</button>
+    <button class="fb" data-layer="renseignement">🔍 Renseignement</button>
+  </div>
+
+  <div class="legend">
+    <h3>Légende</h3>
+    <div class="ls"><div class="ls-t">Industrie</div>
+      <div class="li"><div class="lc" style="background:#c0392b"></div>Armement / optronique</div>
+      <div class="li"><div class="lc" style="background:#e67e22"></div>Aéronautique / drones</div>
+      <div class="li"><div class="lc" style="background:#8e44ad"></div>Nucléaire</div>
+      <div class="li"><div class="lc" style="background:#2980b9"></div>Électronique défense</div>
+      <div class="li"><div class="lc" style="background:#27ae60"></div>Sous-traitance</div>
+    </div>
+    <div class="ls"><div class="ls-t">Forces armées</div>
+      <div class="li"><div class="lsq" style="background:#8B0000"></div>Base / régiment</div>
+      <div class="li"><div class="lsq" style="background:#cd5c5c"></div>DMD / CIRFA</div>
+      <div class="li"><div class="lc" style="background:#5b2c6f"></div>CRS / Gend. mobile</div>
+    </div>
+    <div class="ls"><div class="ls-t">Police / Gendarmerie</div>
+      <div class="li"><span class="ltr" style="color:#1a3a6b;font-size:13px;">▼</span>Commissariat PN</div>
+      <div class="li"><span class="ltr" style="color:#2c6fad;font-size:13px;">▼</span>Police municipale</div>
+      <div class="li"><span class="ltr" style="color:#3d6bb5;font-size:13px;">▼</span>Gendarmerie</div>
+      <div class="li"><span class="ltr" style="color:#7a4f99;font-size:13px;">▼</span>PSPG nucléaire</div>
+    </div>
+    <div class="ls"><div class="ls-t">Administration</div>
+      <div class="li"><div class="lpf" style="background:#c8960c"></div>Préfecture</div>
+      <div class="li"><div class="lpf" style="background:#e8b824"></div>Sous-préfecture</div>
+      <div class="li"><div class="lc" style="background:#922b21"></div>Renseignement (SDRT)</div>
+    </div>
+    <div class="ls"><div class="ls-t">Société civile</div>
+      <div class="li"><span class="lst">★</span>Club de tir</div>
+      <div class="li"><div class="lc" style="background:#16a085;width:8px;height:8px"></div>Classe / formation défense</div>
+      <div class="li"><div class="lc" style="background:#17a589;width:8px;height:8px;border:1.5px solid #0e6251"></div>SNU</div>
+    </div>
+    <div style="margin-top:5px;border-top:.5px solid #ddd;padding-top:4px;font-size:9px;color:#666;">Taille ∝ effectifs · Survol = notice</div>
+  </div>
+
+  <div class="stats-box">
+    <h4>Chiffres clés</h4>
+    <div class="stat-row"><span class="stat-label">1er Spahis (actifs)</span><span class="stat-val">738</span></div>
+    <div class="stat-row"><span class="stat-label">Gendarmerie Drôme</span><span class="stat-val">743</span></div>
+    <div class="stat-row"><span class="stat-label">PM Valence</span><span class="stat-val">71-75</span></div>
+    <div class="stat-row"><span class="stat-label">PM Montélimar</span><span class="stat-val">37</span></div>
+    <div class="stat-row"><span class="stat-label">PM Aubenas</span><span class="stat-val">10</span></div>
+    <div class="stat-row"><span class="stat-label">Réservistes Drôme</span><span class="stat-val">~600+</span></div>
+    <div class="stat-row"><span class="stat-label">Réservistes Ardèche</span><span class="stat-val">~400</span></div>
+    <div class="stat-row"><span class="stat-label">Orano Tricastin</span><span class="stat-val">2 500</span></div>
+    <div class="stat-row"><span class="stat-label">Framatome Romans</span><span class="stat-val">~1 500</span></div>
+    <div class="stat-row"><span class="stat-label">EDF Tricastin</span><span class="stat-val">~1 000</span></div>
+    <div class="stat-row"><span class="stat-label">EDF Cruas</span><span class="stat-val">~750</span></div>
+    <div style="margin-top:4px;font-size:8px;color:#888;">Sources : Min. Armées, Préf. Drôme/Ardèche 2025</div>
+  </div>
+
+  <div class="zoom-bar">
+    <button class="z-btn" id="z-in">+</button>
+    <button class="z-btn" id="z-out">−</button>
+    <button class="z-btn" id="z-reset" style="font-size:11px;">⌂</button>
+    <div class="z-info" id="z-pct">100%</div>
+  </div>
+
+  <div class="tt" id="tt">
+    <div class="tt-n" id="tt-n"></div>
+    <div class="tt-c" id="tt-c"></div>
+    <div class="tt-a" id="tt-a"></div>
+    <div class="tt-e" id="tt-e"></div>
+    <div class="tt-p" id="tt-p"></div>
+    <div class="tt-i" id="tt-i"></div>
+  </div>
+
+  <div id="svg-wrap">
+  <svg id="mapsvg" viewBox="0 0 700 840" xmlns="http://www.w3.org/2000/svg">
+
+    <!-- Fond géographique — IDENTIQUE V2 -->
+    <path d="M 52 58 L 342 58 L 313 182 L 295 308 L 290 443 L 300 576 L 342 668 L 280 712 L 197 728 L 100 698 L 50 614 L 30 460 L 38 285 L 48 155 Z" fill="#ddd8cc" stroke="#aaa" stroke-width="0.5"/>
+    <path d="M 342 58 L 628 58 L 658 205 L 665 392 L 614 535 L 570 615 L 498 675 L 408 690 L 342 668 L 300 576 L 290 443 L 295 308 L 313 182 Z" fill="#e6e0d4" stroke="#aaa" stroke-width="0.5"/>
+    <path d="M 318 58 L 322 130 L 328 212 L 334 318 L 340 425 L 345 535 L 350 630 L 354 700" fill="none" stroke="#6fa8c8" stroke-width="3.5" opacity="0.45"/>
+    <text x="360" y="380" font-size="9" fill="#5a8aaa" font-style="italic">Rhône</text>
+    <path d="M 342 210 L 412 220 L 492 230 L 572 238" fill="none" stroke="#6fa8c8" stroke-width="1.2" opacity="0.35"/>
+    <text x="460" y="216" font-size="8" fill="#5a8aaa" font-style="italic">Isère</text>
+    <path d="M 342 58 L 313 182 L 295 308 L 290 443 L 300 576 L 342 668" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="6,3"/>
+    <text x="168" y="125" font-size="12" fill="#888" font-weight="600" letter-spacing="1">ARDÈCHE</text>
+    <text x="468" y="125" font-size="12" fill="#888" font-weight="600" letter-spacing="1">DRÔME</text>
+
+    <!-- Villes — IDENTIQUE V2 + quelques ajouts -->
+    <circle cx="340" cy="248" r="5" fill="#555" opacity="0.7"/><text x="350" y="252" font-size="12" fill="#111" font-weight="600">Valence</text>
+    <circle cx="428" cy="222" r="4" fill="#555" opacity="0.6"/><text x="437" y="226" font-size="9" fill="#333">Romans-s-Isère</text>
+    <circle cx="365" cy="236" r="3" fill="#555" opacity="0.5"/><text x="298" y="220" font-size="8" fill="#555">Châteauneuf</text>
+    <circle cx="377" cy="452" r="4" fill="#555" opacity="0.6"/><text x="387" y="456" font-size="10" fill="#333">Montélimar</text>
+    <circle cx="396" cy="556" r="4" fill="#555" opacity="0.6"/><text x="406" y="560" font-size="9" fill="#333">Pierrelatte</text>
+    <circle cx="210" cy="172" r="4" fill="#555" opacity="0.6"/><text x="220" y="176" font-size="10" fill="#333">Annonay</text>
+    <circle cx="287" cy="340" r="3" fill="#555" opacity="0.5"/><text x="223" y="340" font-size="9" fill="#555">Tournon</text>
+    <circle cx="218" cy="388" r="4" fill="#555" opacity="0.6"/><text x="225" y="385" font-size="10" fill="#333">Privas</text>
+    <circle cx="182" cy="530" r="4" fill="#555" opacity="0.6"/><text x="157" y="525" font-size="10" fill="#333">Aubenas</text>
+    <circle cx="244" cy="336" r="3" fill="#555" opacity="0.5"/><text x="252" y="332" font-size="8" fill="#555">Chomérac</text>
+    <circle cx="396" cy="258" r="3" fill="#555" opacity="0.5"/><text x="403" y="254" font-size="8" fill="#555">Chabeuil</text>
+    <circle cx="300" cy="496" r="3" fill="#555" opacity="0.5"/><text x="307" y="496" font-size="8" fill="#555">Le Teil</text>
+    <circle cx="305" cy="607" r="3" fill="#555" opacity="0.5"/><text x="247" y="601" font-size="8" fill="#555">Bourg-St-Andéol</text>
+    <circle cx="422" cy="573" r="3" fill="#555" opacity="0.5"/><text x="432" y="577" font-size="8" fill="#555">St-Paul-3-Châteaux</text>
+    <circle cx="222" cy="160" r="3" fill="#555" opacity="0.5"/><text x="230" y="160" font-size="8" fill="#555">St-Désirat</text>
+    <circle cx="275" cy="402" r="3" fill="#555" opacity="0.5"/><text x="243" y="400" font-size="8" fill="#555">La Voulte</text>
+    <circle cx="500" cy="188" r="3" fill="#555" opacity="0.5"/><text x="508" y="188" font-size="8" fill="#555">Tain-l'Hermitage</text>
+    <circle cx="155" cy="435" r="3" fill="#555" opacity="0.5"/><text x="115" y="435" font-size="8" fill="#555">Largentière</text>
+    <circle cx="108" cy="570" r="3" fill="#555" opacity="0.5"/><text x="65" y="570" font-size="8" fill="#555">Les Vans</text>
+    <circle cx="150" cy="340" r="3" fill="#555" opacity="0.5"/><text x="110" y="340" font-size="8" fill="#555">Le Cheylard</text>
+    <circle cx="172" cy="468" r="3" fill="#555" opacity="0.5"/><text x="130" y="468" font-size="8" fill="#555">Thueyts</text>
+    <circle cx="97" cy="460" r="3" fill="#555" opacity="0.5"/><text x="56" y="460" font-size="8" fill="#555">Lanarce</text>
+    <circle cx="188" cy="240" r="3" fill="#555" opacity="0.5"/><text x="148" y="240" font-size="8" fill="#555">St-Agrève</text>
+    <circle cx="178" cy="310" r="3" fill="#555" opacity="0.5"/><text x="138" y="310" font-size="8" fill="#555">St-Félicien</text>
+    <circle cx="560" cy="440" r="3" fill="#555" opacity="0.5"/><text x="567" y="440" font-size="8" fill="#555">Nyons</text>
+    <circle cx="462" cy="358" r="3" fill="#555" opacity="0.5"/><text x="469" y="358" font-size="8" fill="#555">Crest</text>
+    <circle cx="488" cy="498" r="3" fill="#555" opacity="0.5"/><text x="493" y="498" font-size="8" fill="#555">Donzère</text>
+    <circle cx="378" cy="340" r="3" fill="#555" opacity="0.5"/><text x="385" y="340" font-size="8" fill="#555">Loriol</text>
+    <circle cx="540" cy="240" r="3" fill="#555" opacity="0.5"/><text x="547" y="240" font-size="8" fill="#555">Romans zone</text>
+    <circle cx="284" cy="480" r="3" fill="#555" opacity="0.5"/><text x="243" y="480" font-size="8" fill="#555">Cruas</text>
+
+    <!-- Rovaltain -->
+    <rect x="347" y="222" width="58" height="30" rx="3" fill="none" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="4,2"/>
+    <text x="376" y="217" font-size="8" fill="#c0392b" text-anchor="middle">ZAC Rovaltain</text>
+
+    <!-- ════════ INDUSTRIE — IDENTIQUE V2 ════════ -->
+    <circle class="s" cx="365" cy="238" r="17" fill="#2980b9" stroke="#1a5276" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="0"/>
+    <circle class="s" cx="330" cy="250" r="16" fill="#2980b9" stroke="#1a5276" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="1"/>
+    <circle class="s" cx="383" cy="226" r="12" fill="#e67e22" stroke="#9b4d06" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="2"/>
+    <circle class="s" cx="349" cy="262" r="12" fill="#e67e22" stroke="#9b4d06" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="3"/>
+    <circle class="s" cx="430" cy="220" r="22" fill="#8e44ad" stroke="#5b2c6f" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="4"/>
+    <circle class="s" cx="403" cy="558" r="26" fill="#8e44ad" stroke="#5b2c6f" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="5"/>
+    <circle class="s" cx="370" cy="568" r="16" fill="#8e44ad" stroke="#5b2c6f" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="6"/>
+    <circle class="s" cx="426" cy="572" r="16" fill="#8e44ad" stroke="#5b2c6f" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="7"/>
+    <circle class="s" cx="398" cy="261" r="9" fill="#e67e22" stroke="#9b4d06" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="8"/>
+    <circle class="s" cx="357" cy="272" r="8" fill="#e67e22" stroke="#9b4d06" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="9"/>
+    <circle class="s" cx="460" cy="247" r="9" fill="#c0392b" stroke="#7b241c" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="10"/>
+    <circle class="s" cx="412" cy="232" r="10" fill="#27ae60" stroke="#1a5c38" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="11"/>
+    <circle class="s" cx="271" cy="312" r="10" fill="#2980b9" stroke="#1a5276" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="12"/>
+    <circle class="s" cx="244" cy="338" r="13" fill="#27ae60" stroke="#1a5c38" stroke-width="1" opacity="0.9" data-layer="industrie" data-id="23"/>
+    <circle class="s" cx="222" cy="167" r="11" fill="#27ae60" stroke="#1a5c38" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="24"/>
+    <circle class="s" cx="274" cy="404" r="10" fill="#e67e22" stroke="#9b4d06" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="25"/>
+    <circle class="s" cx="383" cy="582" r="13" fill="#8e44ad" stroke="#5b2c6f" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="13"/>
+    <circle class="s" cx="413" cy="545" r="9" fill="#8e44ad" stroke="#5b2c6f" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="14"/>
+    <circle class="s" cx="461" cy="284" r="8" fill="#27ae60" stroke="#1a5c38" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="16"/>
+    <circle class="s" cx="486" cy="203" r="9" fill="#27ae60" stroke="#1a5c38" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="19"/>
+    <circle class="s" cx="284" cy="482" r="19" fill="#8e44ad" stroke="#5b2c6f" stroke-width="1" opacity="0.88" data-layer="industrie" data-id="22"/>
+
+    <!-- ════════ FORCES ARMÉES — IDENTIQUE V2 ════════ -->
+    <rect class="s" x="321" y="235" width="18" height="18" rx="2" fill="#8B0000" stroke="#4a0000" stroke-width="1.5" opacity="0.9" data-layer="armee" data-id="30"/>
+    <rect class="s" x="310" y="266" width="14" height="14" rx="2" fill="#8B0000" stroke="#4a0000" stroke-width="1.2" opacity="0.85" data-layer="armee" data-id="31"/>
+    <rect class="s" x="344" y="276" width="13" height="13" rx="2" fill="#8B0000" stroke="#4a0000" stroke-width="1.2" opacity="0.85" data-layer="armee" data-id="32"/>
+    <rect class="s" x="366" y="285" width="11" height="11" rx="2" fill="#8B0000" stroke="#4a0000" stroke-width="1.2" opacity="0.85" data-layer="armee" data-id="33"/>
+    <rect class="s" x="325" y="274" width="11" height="11" rx="2" fill="#cd5c5c" stroke="#8B0000" stroke-width="1" opacity="0.85" data-layer="armee" data-id="34"/>
+    <rect class="s" x="298" y="252" width="11" height="11" rx="2" fill="#cd5c5c" stroke="#8B0000" stroke-width="1" opacity="0.85" data-layer="armee" data-id="35"/>
+    <rect class="s" x="207" y="382" width="11" height="11" rx="2" fill="#cd5c5c" stroke="#8B0000" stroke-width="1" opacity="0.85" data-layer="armee" data-id="36"/>
+    <rect class="s" x="254" y="292" width="10" height="10" rx="2" fill="#8B0000" stroke="#4a0000" stroke-width="1" opacity="0.8" data-layer="armee" data-id="37"/>
+    <!-- CRS et Gendarmerie mobile (ajout) -->
+    <circle class="s" cx="335" cy="263" r="8" fill="#5b2c6f" stroke="#3a1840" stroke-width="1" opacity="0.85" data-layer="armee" data-id="crs"/>
+    <circle class="s" cx="348" cy="270" r="7" fill="#5b2c6f" stroke="#3a1840" stroke-width="1" opacity="0.82" data-layer="armee" data-id="gm"/>
+
+    <!-- ════════ PRÉFECTURES — IDENTIQUE V2 ════════ -->
+    <polygon class="s" points="340,232 350,248 330,248" fill="#c8960c" stroke="#8a5e00" stroke-width="1.5" opacity="0.95" data-layer="prefecture" data-id="p1"/>
+    <polygon class="s" points="218,376 228,392 208,392" fill="#c8960c" stroke="#8a5e00" stroke-width="1.5" opacity="0.95" data-layer="prefecture" data-id="p2"/>
+    <polygon class="s" points="560,433 567,445 553,445" fill="#e8b824" stroke="#9a7200" stroke-width="1" opacity="0.9" data-layer="prefecture" data-id="p3"/>
+    <polygon class="s" points="498,332 505,344 491,344" fill="#e8b824" stroke="#9a7200" stroke-width="1" opacity="0.9" data-layer="prefecture" data-id="p4"/>
+    <polygon class="s" points="428,210 435,222 421,222" fill="#e8b824" stroke="#9a7200" stroke-width="1" opacity="0.9" data-layer="prefecture" data-id="p5"/>
+    <polygon class="s" points="210,162 217,174 203,174" fill="#e8b824" stroke="#9a7200" stroke-width="1" opacity="0.9" data-layer="prefecture" data-id="p6"/>
+    <polygon class="s" points="287,330 294,342 280,342" fill="#e8b824" stroke="#9a7200" stroke-width="1" opacity="0.9" data-layer="prefecture" data-id="p7"/>
+    <polygon class="s" points="155,427 162,439 148,439" fill="#e8b824" stroke="#9a7200" stroke-width="1" opacity="0.9" data-layer="prefecture" data-id="p8"/>
+
+    <!-- ════════ COMMISSARIATS PN — IDENTIQUE V2 ════════ -->
+    <polygon class="s" points="329,242 337,255 321,255" fill="#1a3a6b" stroke="#0a1a3a" stroke-width="1" opacity="0.9" data-layer="police" data-id="40"/>
+    <polygon class="s" points="374,444 382,457 366,457" fill="#1a3a6b" stroke="#0a1a3a" stroke-width="1" opacity="0.9" data-layer="police" data-id="41"/>
+    <polygon class="s" points="421,215 429,227 413,227" fill="#1a3a6b" stroke="#0a1a3a" stroke-width="1" opacity="0.9" data-layer="police" data-id="42"/>
+    <polygon class="s" points="218,386 226,399 210,399" fill="#1a3a6b" stroke="#0a1a3a" stroke-width="1" opacity="0.9" data-layer="police" data-id="43"/>
+    <!-- Aubenas PN (ajout) -->
+    <polygon class="s" points="178,527 186,540 170,540" fill="#1a3a6b" stroke="#0a1a3a" stroke-width="1" opacity="0.9" data-layer="police" data-id="pn-aubenas"/>
+    <!-- Annonay PN (ajout) -->
+    <polygon class="s" points="206,163 214,176 198,176" fill="#1a3a6b" stroke="#0a1a3a" stroke-width="1" opacity="0.9" data-layer="police" data-id="pn-annonay"/>
+
+    <!-- ════════ POLICES MUNICIPALES (ajout) — triangles bleu moyen ════════ -->
+    <!-- Valence PM -->
+    <polygon class="s" points="342,241 350,254 334,254" fill="#2c6fad" stroke="#1a4a80" stroke-width="1" opacity="0.9" data-layer="police" data-id="pm-valence"/>
+    <!-- Montélimar PM -->
+    <polygon class="s" points="382,443 390,456 374,456" fill="#2c6fad" stroke="#1a4a80" stroke-width="1" opacity="0.9" data-layer="police" data-id="pm-montelimar"/>
+    <!-- Aubenas PM -->
+    <polygon class="s" points="191,527 199,540 183,540" fill="#2c6fad" stroke="#1a4a80" stroke-width="1" opacity="0.9" data-layer="police" data-id="pm-aubenas"/>
+    <!-- Annonay PM -->
+    <polygon class="s" points="218,163 226,176 210,176" fill="#2c6fad" stroke="#1a4a80" stroke-width="1" opacity="0.9" data-layer="police" data-id="pm-annonay"/>
+    <!-- Privas PM -->
+    <polygon class="s" points="225,386 233,399 217,399" fill="#2c6fad" stroke="#1a4a80" stroke-width="1" opacity="0.88" data-layer="police" data-id="pm-privas"/>
+    <!-- Romans PM -->
+    <polygon class="s" points="435,215 443,228 427,228" fill="#2c6fad" stroke="#1a4a80" stroke-width="1" opacity="0.88" data-layer="police" data-id="pm-romans"/>
+    <!-- Tournon PM -->
+    <polygon class="s" points="294,330 302,343 286,343" fill="#2c6fad" stroke="#1a4a80" stroke-width="1" opacity="0.88" data-layer="police" data-id="pm-tournon"/>
+    <!-- Le Teil PM -->
+    <polygon class="s" points="305,495 313,508 297,508" fill="#2c6fad" stroke="#1a4a80" stroke-width="1" opacity="0.88" data-layer="police" data-id="pm-teil"/>
+    <!-- Bourg-Saint-Andéol PM -->
+    <polygon class="s" points="311,607 319,620 303,620" fill="#2c6fad" stroke="#1a4a80" stroke-width="1" opacity="0.88" data-layer="police" data-id="pm-bsa"/>
+    <!-- Guilherand-Granges PM -->
+    <polygon class="s" points="330,253 338,266 322,266" fill="#2c6fad" stroke="#1a4a80" stroke-width="1" opacity="0.85" data-layer="police" data-id="pm-guilherand"/>
+
+    <!-- ════════ GENDARMERIES — IDENTIQUE V2 ════════ -->
+    <polygon class="s" points="319,263 327,276 311,276" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.9" data-layer="police" data-id="44"/>
+    <polygon class="s" points="388,450 396,462 380,462" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-montelimar"/>
+    <polygon class="s" points="560,445 568,457 552,457" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-nyons"/>
+    <polygon class="s" points="462,362 470,374 454,374" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-crest"/>
+    <polygon class="s" points="498,344 506,356 490,356" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-die"/>
+    <polygon class="s" points="378,353 386,365 370,365" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-loriol"/>
+    <polygon class="s" points="445,558 453,570 437,570" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-pierrelatte"/>
+    <polygon class="s" points="488,502 496,514 480,514" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-donzere"/>
+    <polygon class="s" points="515,420 523,432 507,432" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-dieulefit"/>
+    <polygon class="s" points="498,528 506,540 490,540" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-grignan"/>
+    <polygon class="s" points="458,564 466,576 450,576" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-malataverne"/>
+    <polygon class="s" points="370,168 378,180 362,180" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-grandserre"/>
+    <polygon class="s" points="358,360 366,372 350,372" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-livron"/>
+    <polygon class="s" points="444,220 452,232 436,232" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-romans"/>
+    <polygon class="s" points="212,396 220,408 204,408" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.9" data-layer="police" data-id="45"/>
+    <polygon class="s" points="206,186 214,198 198,198" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="46"/>
+    <polygon class="s" points="178,542 186,554 170,554" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="47"/>
+    <polygon class="s" points="284,352 292,364 276,364" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="48"/>
+    <polygon class="s" points="297,502 305,514 289,514" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="49"/>
+    <polygon class="s" points="303,615 311,627 295,627" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="51"/>
+    <polygon class="s" points="152,344 160,356 144,356" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-cheylard"/>
+    <polygon class="s" points="174,474 182,486 166,486" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-thueyts"/>
+    <polygon class="s" points="99,464 107,476 91,476" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-lanarce"/>
+    <polygon class="s" points="190,244 198,256 182,256" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-stagr"/>
+    <polygon class="s" points="180,315 188,327 172,327" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-stfelic"/>
+    <polygon class="s" points="157,438 165,450 149,450" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-largent"/>
+    <polygon class="s" points="110,575 118,587 102,587" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-vans"/>
+    <polygon class="s" points="128,604 136,616 120,616" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-ruoms"/>
+    <polygon class="s" points="220,490 228,502 212,502" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-villeneuv"/>
+    <polygon class="s" points="195,580 203,592 187,592" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-vallon"/>
+    <polygon class="s" points="193,290 201,302 185,302" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-lamastre"/>
+    <polygon class="s" points="235,218 243,230 227,230" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-satillieu"/>
+    <polygon class="s" points="262,170 270,182 254,182" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-serrieres"/>
+    <polygon class="s" points="270,438 278,450 262,450" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-pouzin"/>
+    <polygon class="s" points="235,408 243,420 227,420" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-ollieres"/>
+    <polygon class="s" points="190,370 198,382 182,382" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-stpierre"/>
+    <polygon class="s" points="338,575 346,587 330,587" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-viviers"/>
+    <polygon class="s" points="230,346 238,358 222,358" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-vernoux"/>
+    <polygon class="s" points="260,406 268,418 252,418" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-lavoulte"/>
+    <polygon class="s" points="145,556 153,568 137,568" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-joyeuse"/>
+    <polygon class="s" points="130,620 138,632 122,632" fill="#3d6bb5" stroke="#1a3a8a" stroke-width="1" opacity="0.85" data-layer="police" data-id="g-stpaulj"/>
+    <polygon class="s" points="449,562 457,574 441,574" fill="#7a4f99" stroke="#4a2a6a" stroke-width="1.2" opacity="0.95" data-layer="police" data-id="50"/>
+
+    <!-- ════════ RENSEIGNEMENT (ajout — cercles rouge foncé) ════════ -->
+    <circle class="s" cx="337" cy="244" r="6" fill="#922b21" stroke="#5c1a14" stroke-width="1" opacity="0.9" data-layer="renseignement" data-id="sdrt-drome"/>
+    <circle class="s" cx="222" cy="390" r="6" fill="#922b21" stroke="#5c1a14" stroke-width="1" opacity="0.9" data-layer="renseignement" data-id="sdrt-ardeche"/>
+
+    <!-- ════════ CLUBS DE TIR — IDENTIQUE V2 ════════ -->
+    <text class="s" x="300" y="242" font-size="14" fill="#b8860b" opacity="0.92" data-layer="tir" data-id="60">★</text>
+    <text class="s" x="318" y="234" font-size="12" fill="#b8860b" opacity="0.88" data-layer="tir" data-id="61">★</text>
+    <text class="s" x="358" y="449" font-size="13" fill="#b8860b" opacity="0.9" data-layer="tir" data-id="62">★</text>
+    <text class="s" x="437" y="217" font-size="12" fill="#b8860b" opacity="0.88" data-layer="tir" data-id="63">★</text>
+    <text class="s" x="448" y="228" font-size="12" fill="#b8860b" opacity="0.88" data-layer="tir" data-id="64">★</text>
+    <text class="s" x="344" y="172" font-size="12" fill="#b8860b" opacity="0.88" data-layer="tir" data-id="65">★</text>
+    <text class="s" x="436" y="306" font-size="12" fill="#b8860b" opacity="0.88" data-layer="tir" data-id="66">★</text>
+    <text class="s" x="309" y="222" font-size="12" fill="#b8860b" opacity="0.88" data-layer="tir" data-id="67">★</text>
+    <text class="s" x="167" y="534" font-size="12" fill="#b8860b" opacity="0.88" data-layer="tir" data-id="68">★</text>
+    <text class="s" x="194" y="170" font-size="12" fill="#b8860b" opacity="0.88" data-layer="tir" data-id="69">★</text>
+
+    <!-- ════════ CLASSES DÉFENSE — IDENTIQUE V2 ════════ -->
+    <circle class="s" cx="174" cy="528" r="7" fill="#16a085" stroke="#0e6251" stroke-width="1.2" opacity="0.9" data-layer="classe" data-id="70"/>
+    <circle class="s" cx="202" cy="166" r="7" fill="#16a085" stroke="#0e6251" stroke-width="1.2" opacity="0.9" data-layer="classe" data-id="71"/>
+    <circle class="s" cx="351" cy="234" r="7" fill="#16a085" stroke="#0e6251" stroke-width="1.2" opacity="0.9" data-layer="classe" data-id="73"/>
+    <circle class="s" cx="384" cy="449" r="6" fill="#16a085" stroke="#0e6251" stroke-width="1" opacity="0.85" data-layer="classe" data-id="74"/>
+    <circle class="s" cx="226" cy="392" r="6" fill="#16a085" stroke="#0e6251" stroke-width="1" opacity="0.85" data-layer="classe" data-id="75"/>
+    <circle class="s" cx="308" cy="498" r="6" fill="#16a085" stroke="#0e6251" stroke-width="1" opacity="0.85" data-layer="classe" data-id="76"/>
+    <circle class="s" cx="462" cy="438" r="6" fill="#16a085" stroke="#0e6251" stroke-width="1" opacity="0.85" data-layer="classe" data-id="77"/>
+    <circle class="s" cx="394" cy="456" r="6" fill="#16a085" stroke="#0e6251" stroke-width="1" opacity="0.85" data-layer="classe" data-id="78"/>
+
+    <!-- ════════ SNU (ajout) ════════ -->
+    <circle class="s" cx="226" cy="397" r="7" fill="#17a589" stroke="#0e6251" stroke-width="1.5" opacity="0.9" data-layer="snu" data-id="snu1"/>
+    <circle class="s" cx="390" cy="458" r="6" fill="#17a589" stroke="#0e6251" stroke-width="1.2" opacity="0.88" data-layer="snu" data-id="snu2"/>
+
+  </svg>
+  </div>
+</div>
+
+<!-- ════════════ TABLEAU ════════════ -->
+<div class="tbl-wrap">
+  <div class="tbl-head">
+    <h2>Base de données — Complexe militaro-industriel Drôme &amp; Ardèche</h2>
+    <input class="tbl-search" id="ts" placeholder="🔍 Rechercher…" oninput="bt()"/>
+  </div>
+  <div class="tbl-filters">
+    <button class="tf on" data-f="all" onclick="sf(this)">Tous</button>
+    <button class="tf" data-f="Industrie" onclick="sf(this)">Industrie</button>
+    <button class="tf" data-f="Forces armées" onclick="sf(this)">Forces armées</button>
+    <button class="tf" data-f="Police nationale" onclick="sf(this)">Police nationale</button>
+    <button class="tf" data-f="Police municipale" onclick="sf(this)">Police municipale</button>
+    <button class="tf" data-f="Gendarmerie" onclick="sf(this)">Gendarmerie</button>
+    <button class="tf" data-f="Préfecture" onclick="sf(this)">Préfectures</button>
+    <button class="tf" data-f="Renseignement" onclick="sf(this)">Renseignement</button>
+    <button class="tf" data-f="Formation défense" onclick="sf(this)">Formation défense</button>
+    <button class="tf" data-f="SNU" onclick="sf(this)">SNU</button>
+    <button class="tf" data-f="Club de tir" onclick="sf(this)">Clubs de tir</button>
+  </div>
+  <div class="tbl-scroll"><table><thead><tr>
+    <th>Catégorie</th><th>Sous-catégorie</th><th>Nom</th><th>Adresse</th><th>Dirigeant·e / Responsable</th><th>GPS (lat, lng)</th><th>Informations détaillées</th>
+  </tr></thead><tbody id="tbody"></tbody></table></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// BASE DE DONNÉES UNIFIÉE
+// Clés : n=nom, c=catégorie tooltip, a=adresse, e=effectifs, p=pdg/dirigeant,
+//        i=info longue, CAT=catégorie tableau, SCAT=sous-catégorie, gps=coordonnées
+// ══════════════════════════════════════════
+const D={
+  // ── INDUSTRIE ──
+  0:{n:"Safran Electronics & Defense",c:"Électronique défense",a:"20 rue Brillat-Savarin, 26300 Châteauneuf-sur-Isère",e:"~120 salariés (dont 3/4 ingénieurs)",p:"PDG Safran Group : Olivier Andriès. Dir. E&D : Marc Langé. CA groupe : 23,7 Mds€ (2023), dividendes : 840 M€.",i:"Parc Rovaltain, ouvert 2021. Électronique embarquée pour actionneurs de gouvernes du Rafale, commandes de vol, systèmes drones Survey Copter, hélicoptères H160M. Programme FCAS. Filiale Safran Group. Certifiée EN9100.",CAT:"Industrie",SCAT:"Électronique défense",gps:"44.9758, 4.9456"},
+  1:{n:"Thales AVS France",c:"Avionique militaire",a:"Valence (26)",e:"nd site / groupe 77 000 mondial, ~60% CA défense",p:"PDG Thales : Patrice Caine. CA : 19,4 Mds€ (2023), dividendes : 590 M€.",i:"Avionique militaire, vision nocturne, équipements de combat. Programmes Rafale, NH90, Tigre. Filiale Thales Group. Syndicats : CGT, CFDT, CFE-CGC.",CAT:"Industrie",SCAT:"Électronique défense",gps:"44.9204, 4.8951"},
+  2:{n:"SKF Aerospace France",c:"Composants aéronautiques",a:"22 rue Brillat-Savarin, ZAC 45e Parallèle, 26300 Châteauneuf-sur-Isère",e:"nd",p:"PDG SKF Group : Rickard Gustafson. CA SKF : ~10 Mds€.",i:"Roulements et composants haute précision pour aéronefs militaires et civils. Fournisseur Airbus, Dassault Rafale, hélicoptères militaires. À 200m de Safran E&D.",CAT:"Industrie",SCAT:"Aéronautique",gps:"44.9780, 4.9580"},
+  3:{n:"Survey Copter (Airbus DS)",c:"Drones militaires",a:"Valence (26)",e:"nd",p:"PDG Airbus DS : Michael Schoellhorn. CA Airbus DS : ~13 Mds€.",i:"Drones tactiques légers pour armées françaises et export. Surveillance et reconnaissance en zones de conflit. Filiale Airbus Defence & Space. Programmes DGA. OPEX françaises en Afrique et Moyen-Orient.",CAT:"Industrie",SCAT:"Drones militaires",gps:"44.9180, 4.8930"},
+  4:{n:"Framatome Romans-sur-Isère",c:"Nucléaire – combustible civil et militaire",a:"1 rue des Martyrs, 26100 Romans-sur-Isère",e:"~1 500 salariés",p:"PDG : Bernard Fontana. Actionnaires : EDF 75,5%, Mitsubishi 19,5%, Assystem 5%. CA : ~4 Mds€. Syndicats : CGT, CFDT, CFE-CGC.",i:"Fabrication combustible nucléaire pour les 56 réacteurs EDF ET pour les sous-marins nucléaires lanceurs d'engins (SNLE – composante maritime de la dissuasion française). Plusieurs incidents de criticité signalés à l'ASN entre 2019 et 2024 : uranium hors zones autorisées, pastilles mal dosées. Filiale EDF/Mitsubishi.",CAT:"Industrie",SCAT:"Nucléaire – combustible",gps:"45.0443, 5.0523"},
+  5:{n:"Orano Tricastin (site central)",c:"Nucléaire – enrichissement uranium",a:"Site du Tricastin, route de Lapalud, 26700 Pierrelatte",e:"2 500 salariés Orano (5 000 emplois total tous acteurs sur site)",p:"PDG : Nicolas Maes. Actionnaire principal : État français 45,2%. CA : ~4,3 Mds€ (2023). Carnet commandes : 30,8 Mds€. Syndicats : CGT, CFDT.",i:"Fondé années 1960 pour produire la bombe atomique française. Usine Georges Besse II (centrifugation, enrichissement). INBS (Installation Nucléaire de Base Secrète) défense toujours active, sous autorité de l'ASN Défense. 650 ha. Condamnation 2013 (SOCATRI, pollution uranium Rhône). Extension +30% capacité prévue, investissement 1,7 Md€.",CAT:"Industrie",SCAT:"Nucléaire – enrichissement",gps:"44.3547, 4.7137"},
+  6:{n:"CEA Tricastin / Valrho",c:"Nucléaire – recherche civil/militaire",a:"Pierrelatte (26700)",e:"nd",p:"Administrateur général CEA : François Jacq.",i:"Pôle Valrho (rattaché CEA Marcoule). Recherche traitement combustibles irradiés, démantèlement. Dual civil/militaire : maintient compétences pour modernisation têtes nucléaires de la force de frappe. Programme SMR (petits réacteurs modulaires).",CAT:"Industrie",SCAT:"Nucléaire – CEA",gps:"44.3600, 4.7000"},
+  7:{n:"EDF – Centrale du Tricastin",c:"Nucléaire – énergie",a:"Route de Lapalud, 26700 Saint-Paul-Trois-Châteaux",e:"~1 000 salariés EDF + centaines de sous-traitants permanents",p:"PDG EDF : Luc Rémont. CA EDF : ~139 Mds€ (2023). Syndicats : CGT Énergie.",i:"4 réacteurs 900 MW (mis en service 1980-81). ~22 TWh/an. Protégée par un PSPG (gendarmerie armée 24h/24). Alimente électriquement les usines d'enrichissement Orano voisines. Grand carénage en cours (prolongation >40 ans).",CAT:"Industrie",SCAT:"Nucléaire – énergie",gps:"44.3320, 4.7300"},
+  8:{n:"Secaero",c:"Aéronautique sous-traitant",a:"Aéroport Valence-Chabeuil, 26700 Chabeuil",e:"nd",p:"nd",i:"Fabrication et maintenance pièces aéronautiques. Certifiée EN9100 et AFNOR. Fournisseur avions militaires et civils. Certification défense qualifiant comme sous-traitant rang 2-3 pour programmes d'armement.",CAT:"Industrie",SCAT:"Aéronautique",gps:"44.9250, 4.9700"},
+  9:{n:"Kalistrut Aerospace",c:"Aéronautique sous-traitant",a:"Zone Valence (26)",e:"nd",p:"nd",i:"Pièces structurales aéronautiques depuis 75 ans. Composants pour A320, A400M militaire, avions de défense. Fournisseur homologué pour industrie aéronautique de défense. ISO 9001.",CAT:"Industrie",SCAT:"Aéronautique",gps:"44.9070, 4.9030"},
+  10:{n:"Merio",c:"Optronique / surveillance militaire",a:"Drôme (26)",e:"nd",p:"nd",i:"Systèmes d'observation optronique haute précision jour/nuit : infrarouge thermique, intensification de lumière, boules gyrostabilisées. Équipe drones militaires, hélicoptères et véhicules blindés de combat. Surveillance militaire et guidage d'armements.",CAT:"Industrie",SCAT:"Optronique – armement",gps:"44.9440, 5.0360"},
+  11:{n:"Vignal Artru Industries",c:"Mécanique précision défense",a:"Zone industrielle, Romans-sur-Isère (26)",e:"nd",p:"nd",i:"Usinage précision : fraisage, tournage, rectification, décolletage. Pièces pour aéronautique de défense et industrie nucléaire (Framatome). Sous-traitant niveau 2.",CAT:"Industrie",SCAT:"Sous-traitance",gps:"45.0480, 5.0680"},
+  12:{n:"ACOEM / Metravib Defence",c:"Acoustique défense – Scorpion",a:"Zone Tournon-sur-Rhône (07/26)",e:"~10 salariés (filiale défense) / ACOEM groupe ~800 salariés",p:"PDG ACOEM Group : Christophe Bois.",i:"Système PILAR V : détecteur acoustique de tirs de sniper, équipe les VBMR Griffon et EBRC Jaguar du programme Scorpion de l'armée française et le VIPG Centaure de la gendarmerie nationale. Vendu à 30+ armées mondiales. Développement historique avec DGA sur acoustique sous-marins nucléaires.",CAT:"Industrie",SCAT:"Acoustique défense",gps:"45.0660, 4.8320"},
+  13:{n:"Comurhex II / Orano (Usine Philippe Coste)",c:"Nucléaire – conversion uranium",a:"Site Tricastin, 26700 Pierrelatte",e:"Inclus dans 2 500 salariés Orano Tricastin",p:"PDG Orano : Nicolas Maes.",i:"Inaugurée 2018. Transforme le concentré d'uranium (yellow cake) en hexafluorure d'uranium (UF6). Capacité : 15 000 tU/an. Technologie : -96% conso électrique vs ancienne usine. L'UF6 produit alimente l'usine Georges Besse II pour enrichissement civil et militaire.",CAT:"Industrie",SCAT:"Nucléaire – conversion",gps:"44.3520, 4.7200"},
+  14:{n:"SOCATRI (EDF / Orano)",c:"Nucléaire – maintenance / effluents",a:"Site Tricastin, Pierrelatte (26)",e:"nd",p:"Rattachée EDF et Orano.",i:"Maintenance nucléaire, traitement effluents radioactifs liquides du site Tricastin. Fuite uranium juillet 2008 → contamination rivières Gaffière et Lauzon. Condamnation définitive Cour de cassation 2013 pour pollution des eaux (Areva-SOCATRI).",CAT:"Industrie",SCAT:"Nucléaire – maintenance",gps:"44.3380, 4.7410"},
+  16:{n:"ST Multimeca",c:"Mécanique précision – habilitation défense",a:"Drôme (26)",e:"nd",p:"nd",i:"Habilitation secret-défense délivrée par la DGA. Sous-traitant niveaux 2-3 pour programmes d'armement classifiés. Accès autorisé à informations sensibles.",CAT:"Industrie",SCAT:"Sous-traitance défense",gps:"44.9400, 5.0400"},
+  19:{n:"Lisi Aerospace",c:"Fixations aéronautiques",a:"Drôme (26)",e:"nd. CA Lisi Aerospace : ~800 M€. Lisi Group : ~8 000 salariés mondiaux.",p:"PDG Lisi Group : Emmanuel Viellard.",i:"Fixations haute résistance (boulons titanium, rivets, écrous de sécurité) pour A320, A330, A380, Rafale, Eurofighter, A400M. Fournisseur homologué Airbus et Dassault.",CAT:"Industrie",SCAT:"Sous-traitance",gps:"45.0630, 5.0980"},
+  22:{n:"EDF – Centrale Cruas-Meysse",c:"Nucléaire – énergie",a:"07350 Cruas",e:"~750 salariés EDF + sous-traitants permanents",p:"PDG EDF : Luc Rémont. Syndicats : CGT Énergie.",i:"4 réacteurs 900 MW (1983-84). Seul site nucléaire de production électricité en Ardèche. Séisme M4.9 novembre 2019 (Le Teil, 5 km) : arrêt préventif de la centrale. Souligne vulnérabilité nucléaire en zone sismique ardéchoise.",CAT:"Industrie",SCAT:"Nucléaire – énergie",gps:"44.6110, 4.7330"},
+  23:{n:"Suchier SAS + Suchier Composites",c:"Mécanique précision / composites défense",a:"930 route de la Soie, 07210 Chomérac (métaux) | 94 allée de l'Industrie, 07210 Baix (composites)",e:"75 salariés total",p:"Direction familiale. CA ~8 M€ (2022). Lauréate Prix Saga Familiale industrielle.",i:"PME ardéchoise fondée 1870 (moulinages textiles, puis mécanique). Clients : Safran, Thales, Ariane Group, Schneider Electric. Membre GIFAS et Nuclear Valley. Pièces sur Rafale, missiles, systèmes spatiaux Ariane. Certifiée EN9100:2018.",CAT:"Industrie",SCAT:"Sous-traitance défense",gps:"44.8070, 4.6210"},
+  24:{n:"ST Composites (Saint-Désirat)",c:"Composites aéronautiques / défense",a:"Zone Industrielle, 07340 Saint-Désirat",e:"nd. CA groupe STS Composites France : 126 M€ (2024).",p:"Groupe Adler Pelzer (depuis juillet 2021).",i:"Pièces composites cockpit A400M (ensemble des panneaux), pièces environnement moteur Rafale, antennes satellites Thales Alenia Space. Positionnement drones. Qualifiée par les grands acteurs aéronautique de défense.",CAT:"Industrie",SCAT:"Composites défense",gps:"45.2040, 4.7480"},
+  25:{n:"Frégate Aero (La Voulte / Beauchastel)",c:"Aéronautique / métallurgie",a:"07800 La Voulte-sur-Rhône / Beauchastel",e:"nd",p:"nd",i:"Deux sites ardéchois : La Voulte (mécanique industrielle, NAF 2562B) et Beauchastel (construction aéronautique et spatiale, NAF 3030Z). Code 3030Z = chaîne de construction d'appareils aéronautiques dont certains à finalité militaire.",CAT:"Industrie",SCAT:"Aéronautique",gps:"44.8030, 4.7870"},
+  // ── FORCES ARMÉES ──
+  30:{n:"1er Régiment de Spahis",c:"Armée de Terre – Régiment blindé-cavalerie",a:"Quartier Baquet, 49 chemin de la Caserne Baquet, 26000 Valence",e:"738 militaires actifs + ~150 réservistes réguliers rattachés",p:"Chef de corps : Colonel Christophe Maurin (cumule aussi DMD Drôme). 6e Brigade Légère Blindée.",i:"Héritier de la cavalerie coloniale d'Afrique du Nord, installé à Valence depuis 1984. 32 engins EBRC Jaguar (programme Scorpion). OPEX : Guerre du Golfe (Daguet, 1991), Kosovo, Afghanistan, Côte d'Ivoire, Centrafrique, Mali (Barkhane 2013-22), Liban, Tchad, Djibouti, Sénégal, Guyane. Exercice HARD'ECHE : 250 militaires (dont 150 réservistes) déployés en Drôme-Ardèche.",CAT:"Forces armées",SCAT:"Régiment actif",gps:"44.9340, 4.8890"},
+  31:{n:"Base de Défense de Valence",c:"Infrastructure militaire régionale",a:"55 avenue du Grand Charran, 26000 Valence",e:"8 emprises militaires dans la région",p:"Commandant intégré dans le commandement du 1er Spahis.",i:"Regroupe : 1er Spahis, GAMSTAT (aéromobilité), ELCA 784 (commissariat armées), Centre médical des armées, DMD Drôme/Ardèche, CIRFA, Action sociale armées. Emprises : Maison de l'Armée, dépôt Billard, champ de tir Juventin (Ardèche).",CAT:"Forces armées",SCAT:"Base de défense",gps:"44.9120, 4.8790"},
+  32:{n:"GAMSTAT – Section Technique Aéromobilité",c:"Technique militaire – hélicoptères",a:"Valence (26) – emprise BdD",e:"nd",p:"nd",i:"Expertise technique hélicoptères militaires (NH90, Tigre, Caracal). Qualification opérationnelle. Présence liée à la proximité des industries aéronautiques locales (Safran, Thales, SKF).",CAT:"Forces armées",SCAT:"Section technique",gps:"44.9200, 4.8920"},
+  33:{n:"Section Munitions Billard",c:"Dépôt munitions – Armée de Terre",a:"Beaumont-lès-Valence (26)",e:"nd",p:"nd",i:"Stockage et gestion des munitions de l'armée de Terre dans la région. Importance stratégique renforcée par la LPM 2024-2030 qui prévoit la reconstitution des stocks stratégiques.",CAT:"Forces armées",SCAT:"Dépôt munitions",gps:"44.9050, 4.9400"},
+  34:{n:"CIRFA Drôme-Ardèche",c:"Recrutement militaire – Terre, Marine, Air",a:"Maison de l'Armée, Avenue Dupré de Loire, BP 1008, 26032 Valence",e:"nd. Tél : 04 75 78 45 82.",p:"Armée de Terre arme le CIRFA. Marine et Air : permanences les 2e et 4e mercredis de chaque mois.",i:"Centre d'Information et de Recrutement des Forces Armées. 117+ spécialités proposées. Intervient dans lycées (Gimond Aubenas, Boissy d'Anglas Annonay, lycées valentinois). LPM 2024-2030 prévoit doublement réservistes (44 500 → 105 000 d'ici 2035) : intensification présence dans établissements scolaires.",CAT:"Forces armées",SCAT:"Recrutement",gps:"44.9220, 4.8850"},
+  35:{n:"DMD Drôme – Délégation Militaire Départementale",c:"Administration militaire",a:"55 avenue du Grand Charran, BP 1008, 26032 Valence",e:"nd",p:"Délégué : Colonel Christophe Maurin (= chef de corps 1er Spahis, cumul des fonctions).",i:"Conseiller militaire du préfet de la Drôme. Coordination forces en cas de crise. Supervision réserves. Lien Armées-Nation. Représentation lors des cérémonies officielles.",CAT:"Forces armées",SCAT:"DMD",gps:"44.9160, 4.8800"},
+  36:{n:"DMD Ardèche – Délégation Militaire Départementale",c:"Administration militaire",a:"Caserne Rampon, Place du Champ de Mars, 07000 Privas",e:"nd",p:"nd",i:"Même missions que DMD Drôme. Installé à la Caserne Rampon à Privas (même site que commissariat et gendarmerie). Coordination civilo-militaire Ardèche, gestion réserves ardéchoises (~400).",CAT:"Forces armées",SCAT:"DMD",gps:"44.7360, 4.6000"},
+  37:{n:"Champ de tir – Ferme Juventin",c:"Entraînement militaire – Ardèche",a:"Zone Guilherand-Granges (07)",e:"nd",p:"Propriété ministère des Armées.",i:"Champ de tir du 1er Spahis. Exercices à feu réel (blindés, armes individuelles, systèmes d'armes). Traversée régulière de convois militaires sur routes locales ardéchoises.",CAT:"Forces armées",SCAT:"Emprise militaire",gps:"44.8700, 4.8300"},
+  crs:{n:"64e Compagnie Républicaine de Sécurité – Valence",c:"Maintien de l'ordre – CRS",a:"Valence (26) – présence sur axe A7",e:"~130 fonctionnaires de police",p:"Commandant de compagnie (nd). Direction Centrale des CRS.",i:"Surveillance A7 (autoroute du Soleil). Force de maintien de l'ordre déployable sur tout le territoire national : manifestations, grèves, blocages (Framatome, zones industrielles). Créées en 1944 comme forces paramilitaires de répression.",CAT:"Forces armées",SCAT:"CRS – maintien de l'ordre",gps:"44.9300, 4.8900"},
+  gm:{n:"Escadron de Gendarmerie Mobile – zone Valence",c:"Gendarmerie mobile – maintien de l'ordre",a:"Valence (26) – Base de Défense",e:"~135 gendarmes (effectif standard d'un escadron)",p:"nd",i:"Force mobile de maintien de l'ordre (pendant militaire des CRS). Intervient lors de manifestations, grèves avec occupation, blocages, protection sites sensibles (nucléaires). Déployable sur tout le territoire.",CAT:"Forces armées",SCAT:"Gendarmerie mobile",gps:"44.9220, 4.8820"},
+  // ── PRÉFECTURES ──
+  p1:{n:"Préfecture de la Drôme",c:"Préfecture – représentation de l'État",a:"3 boulevard Vauban, BP 1040, 26030 Valence Cedex 9",e:"~400 agents (estimation)",p:"Préfète : Marie-Aimée Gaspari (depuis 1er septembre 2025). Secrétaire général : Cyril Moreau. Directeur de cabinet : Julien Henrard.",i:"Supervise gendarmerie, DMD, sécurité civile, SDRT. Coordonne les plans PPI (protection populations autour des sites nucléaires Tricastin). Facebook officiel : @Prefet26 (44 000 abonnés). Gaspari : ancienne substitut procureure, préfète de la Mayenne avant.",CAT:"Préfecture",SCAT:"Préfecture de département",gps:"44.9330, 4.8920"},
+  p2:{n:"Préfecture de l'Ardèche",c:"Préfecture – représentation de l'État",a:"3 place de l'Hôtel de Ville, 07000 Privas",e:"~300 agents (estimation)",p:"Préfet : Benoît Trévisani (depuis 25 août 2025). Sous-préfet dir. cabinet : Guillem Gervilla (depuis décembre 2024).",i:"Benoît Trévisani, 56 ans : ancien officier gendarmerie nationale, chef de cabinet de plusieurs ministères (justice, budget, travail, intérieur), sous-préfet Antony/Boulogne-Billancourt. Première visite officielle : policiers, gendarmes, pompiers, SAMU et maison d'arrêt de Privas.",CAT:"Préfecture",SCAT:"Préfecture de département",gps:"44.7360, 4.5990"},
+  p3:{n:"Sous-préfecture de Nyons",c:"Sous-préfecture – arrondissement Drôme",a:"52 avenue Frédéric Mistral, 26110 Nyons",e:"nd",p:"Sous-préfet(e) de Nyons : nd.",i:"Arrondissement de Nyons : Baronnies provençales, Drôme provençale. Secteur viticole et oléicole.",CAT:"Préfecture",SCAT:"Sous-préfecture",gps:"44.3640, 5.1430"},
+  p4:{n:"Sous-préfecture de Die",c:"Sous-préfecture – arrondissement Drôme",a:"Place de la République, BP 83, 26150 Die",e:"nd",p:"Sous-préfète de Die : nd.",i:"Arrondissement de Die : Diois et Vercors drômois. Die : ~4 500 habitants, connue pour la Clairette.",CAT:"Préfecture",SCAT:"Sous-préfecture",gps:"44.7530, 5.3700"},
+  p5:{n:"Sous-préfecture de Romans-sur-Isère",c:"Sous-préfecture – arrondissement Drôme",a:"Romans-sur-Isère (26100)",e:"nd",p:"Sous-préfet(e) de Romans : nd.",i:"Arrondissement de Romans. Deuxième ville Drôme. Siège Framatome (1 500 salariés, combustible nucléaire). Affaire Crépol (2023) : surveillance par drones autorisée par arrêté préfectoral.",CAT:"Préfecture",SCAT:"Sous-préfecture",gps:"45.0470, 5.0500"},
+  p6:{n:"Sous-préfecture d'Annonay",c:"Sous-préfecture – arrondissement Ardèche",a:"Annonay (07100)",e:"nd",p:"Sous-préfet(e) d'Annonay : nd.",i:"Arrondissement d'Annonay, plus industrialisé d'Ardèche. Siège ST Composites (composites A400M et Rafale) et sous-traitants industriels.",CAT:"Préfecture",SCAT:"Sous-préfecture",gps:"45.2400, 4.6670"},
+  p7:{n:"Sous-préfecture de Tournon-sur-Rhône",c:"Sous-préfecture – arrondissement Ardèche",a:"Tournon-sur-Rhône (07300)",e:"nd",p:"Sous-préfète : Emmanuelle Darmon (depuis 29 septembre 2025).",i:"Arrondissement de Tournon, vallée du Rhône ardéchois, bassins industriels. Siège ACOEM/Metravib (acoustique défense).",CAT:"Préfecture",SCAT:"Sous-préfecture",gps:"45.0670, 4.8300"},
+  p8:{n:"Sous-préfecture de Largentière",c:"Sous-préfecture – arrondissement Ardèche",a:"Largentière (07110)",e:"nd",p:"Sous-préfète : Françoise Piterboth (depuis 16 février 2026).",i:"Plus vaste arrondissement d'Ardèche géographiquement. Cévennes ardéchoises, sud et centre-ouest.",CAT:"Préfecture",SCAT:"Sous-préfecture",gps:"44.5400, 4.2850"},
+  // ── RENSEIGNEMENT ──
+  "sdrt-drome":{n:"SDRT Drôme – Service Départemental du Renseignement Territorial",c:"Renseignement territorial",a:"Préfecture de la Drôme, 26000 Valence",e:"nd (classifié)",p:"Rattaché à la Direction Centrale du Renseignement Territorial (DCRT), ministère de l'Intérieur.",i:"Surveille les mouvements sociaux, politiques, syndicaux et associatifs de la Drôme. Effectifs et méthodes non communiqués. Un arrêté préfectoral de septembre 2025 le cite dans le cadre de la surveillance de rassemblements au tribunal de Valence (affaire Crépol) avec autorisation de captation par drones.",CAT:"Renseignement",SCAT:"SDRT",gps:"44.9350, 4.8930"},
+  "sdrt-ardeche":{n:"SDRT Ardèche – Service Départemental du Renseignement Territorial",c:"Renseignement territorial",a:"Préfecture de l'Ardèche, 07000 Privas",e:"nd (classifié)",p:"Rattaché à la DCRT, ministère de l'Intérieur.",i:"Surveille les mouvements sociaux, politiques, syndicaux et associatifs en Ardèche. La FOL Ardèche et ses activités SNU font partie des organisations dont les activités peuvent faire l'objet d'un suivi dans le cadre de la coordination préfectorale. Effectifs non communiqués.",CAT:"Renseignement",SCAT:"SDRT",gps:"44.7350, 4.6000"},
+  // ── POLICE NATIONALE ──
+  40:{n:"Commissariat Central – Valence",c:"Police nationale",a:"Boulevard Maurice Clerc, 26000 Valence",e:"~262 agents (2015, actualisé ~280 estimé)",p:"Directeur Départemental Sécurité Publique Drôme (DDSP) : nd.",i:"CSP Valence : 3 communes (Valence, Bourg-lès-Valence, Portes-lès-Valence). 2 zones de sécurité prioritaire (ZSP). 3 QPV. Centre pénitentiaire 456 places ouvert 2025 à Valence (mobilise effectifs). Appui : brigade moto, unité canine, sûreté dép.",CAT:"Police nationale",SCAT:"Commissariat",gps:"44.9270, 4.8930"},
+  41:{n:"Commissariat – Montélimar",c:"Police nationale",a:"49 rue Frédéric Mistral, 26200 Montélimar",e:"nd",p:"nd",i:"Circonscription police nationale Montélimar. Zone police nationale. Coordonne avec PM Montélimar (37 agents + 6 ASVP).",CAT:"Police nationale",SCAT:"Commissariat",gps:"44.5580, 4.7490"},
+  42:{n:"Commissariat – Romans-sur-Isère",c:"Police nationale",a:"Quai Sainte-Claire, 26100 Romans-sur-Isère",e:"nd",p:"nd",i:"Circonscription Romans / Bourg-de-Péage. Affaire Crépol 2023 : manifestations surveillées par drones selon arrêtés préfectoraux de la Drôme.",CAT:"Police nationale",SCAT:"Commissariat",gps:"45.0440, 5.0510"},
+  43:{n:"Commissariat – Privas",c:"Police nationale",a:"230 boulevard Chaumette, 07000 Privas",e:"nd",p:"nd",i:"Chef-lieu Ardèche. Cohabite avec préfecture, caserne Rampon (gendarmerie) et DMD Ardèche : concentration des institutions répressives en un seul lieu.",CAT:"Police nationale",SCAT:"Commissariat",gps:"44.7340, 4.5990"},
+  "pn-aubenas":{n:"Commissariat – Aubenas",c:"Police nationale",a:"6 rue Léon Rouveyrol, 07200 Aubenas",e:"nd",p:"nd",i:"Police nationale Aubenas. Ouvert lun-ven 8h-12h / 14h-18h. Coordonne avec PM Aubenas (10 agents) et brigade gendarmerie.",CAT:"Police nationale",SCAT:"Commissariat",gps:"44.6090, 4.6120"},
+  "pn-annonay":{n:"Commissariat – Annonay",c:"Police nationale",a:"Annonay (07)",e:"nd",p:"nd",i:"Police nationale Annonay (~17 000 habitants). Zone police nationale. Coordonne avec PM Annonay et brigade gendarmerie.",CAT:"Police nationale",SCAT:"Commissariat",gps:"45.2400, 4.6670"},
+  // ── POLICE MUNICIPALE ──
+  "pm-valence":{n:"Police Municipale – Valence",c:"Police municipale",a:"13 Boulevard Maurice Clerc, 26000 Valence",e:"71-75 policiers municipaux + 7-8 ASVP + ~35 autres agents (DSPP total : 110 agents)",p:"Directeur principal : Xavier Dussel. Adjoint : Jean-Pierre Bellier.",i:"Effectifs doublés depuis 2014. 3 UTP (Nord, Centre, Sud-Valensolles). Brigade de Nuit. 200 caméras vidéo, CPU actif 7h-2h15. Toutes armes létales autorisées. Équipe cynophile (2024). 1 PM pour 950 habitants.",CAT:"Police municipale",SCAT:"Police municipale",gps:"44.9290, 4.8950"},
+  "pm-montelimar":{n:"Police Municipale – Montélimar",c:"Police municipale",a:"Poste José-Tomas, Montélimar (26)",e:"37 PM + 6 ASVP + 6 opérateurs vidéo + 3 administratifs = 52 agents",p:"nd",i:"Effectifs +36% depuis 2020. Nouveau poste inauguré 2024 dans une ancienne banque (550 m², armurerie dans l'ex-salle des coffres). Budget 1 M€ (subvention Région 400 k€ + Département 140 k€). Capacité max 50 PM.",CAT:"Police municipale",SCAT:"Police municipale",gps:"44.5570, 4.7490"},
+  "pm-aubenas":{n:"Police Municipale – Aubenas",c:"Police municipale",a:"07200 Aubenas",e:"1 chef + 8 agents PM + 1 administratif = 10 agents",p:"nd",i:"Police de proximité. 83 caméras de vidéosurveillance (12 dernières financées par DETR 26 570€ et FIPD 15 941€). Agents avec caméras-piétons.",CAT:"Police municipale",SCAT:"Police municipale",gps:"44.6120, 4.6130"},
+  "pm-annonay":{n:"Police Municipale – Annonay",c:"Police municipale",a:"Annonay (07)",e:"nd",p:"nd",i:"PM sous autorité du maire. Horaires : lun-jeu 9h-12h / 13h30-17h30, ven 8h-20h30, sam 8h-18h.",CAT:"Police municipale",SCAT:"Police municipale",gps:"45.2420, 4.6680"},
+  "pm-privas":{n:"Police Municipale – Privas",c:"Police municipale",a:"Privas (07)",e:"nd",p:"nd",i:"PM de la préfecture ardéchoise. Cohabite géographiquement avec commissariat PN, gendarmerie et préfecture.",CAT:"Police municipale",SCAT:"Police municipale",gps:"44.7370, 4.6160"},
+  "pm-romans":{n:"Police Municipale – Romans-sur-Isère",c:"Police municipale",a:"Romans-sur-Isère (26)",e:"nd",p:"nd",i:"PM deuxième ville Drôme. Siège Framatome (1 500 salariés). Tensions sociales liées à la désindustrialisation.",CAT:"Police municipale",SCAT:"Police municipale",gps:"45.0440, 5.0550"},
+  "pm-tournon":{n:"Police Municipale – Tournon-sur-Rhône",c:"Police municipale",a:"Tournon-sur-Rhône (07)",e:"nd",p:"nd",i:"PM sous-préfecture ardéchoise (~11 000 hab.). Siège ACOEM/Metravib (acoustique défense).",CAT:"Police municipale",SCAT:"Police municipale",gps:"45.0680, 4.8320"},
+  "pm-teil":{n:"Police Municipale – Le Teil",c:"Police municipale",a:"Le Teil (07)",e:"nd",p:"nd",i:"PM du Teil (~8 000 hab.). Commune sinistrée par séisme M4.9 novembre 2019. Centrale nucléaire Cruas à 5 km.",CAT:"Police municipale",SCAT:"Police municipale",gps:"44.5140, 4.6180"},
+  "pm-bsa":{n:"Police Municipale – Bourg-Saint-Andéol",c:"Police municipale",a:"Bourg-Saint-Andéol (07)",e:"nd",p:"nd",i:"PM commune ardéchoise proche Tricastin (~7 500 hab., à ~10 km du complexe nucléaire).",CAT:"Police municipale",SCAT:"Police municipale",gps:"44.5270, 4.7600"},
+  "pm-guilherand":{n:"Police Municipale – Guilherand-Granges",c:"Police municipale",a:"Guilherand-Granges (07)",e:"nd",p:"nd",i:"PM commune ardéchoise rive droite Rhône, face à Valence (~12 000 hab.). Commune péri-urbaine dense.",CAT:"Police municipale",SCAT:"Police municipale",gps:"44.9180, 4.8600"},
+  // ── GENDARMERIE ──
+  44:{n:"Groupement Gendarmerie Départementale – Drôme",c:"Gendarmerie – groupement",a:"Valence (26)",e:"743 militaires + civils / ~200 réservistes (objectif 308)",p:"Colonel commandant le groupement (nd). 4 compagnies : Valence, Romans, Montélimar, Nyons+Crest.",i:"362 communes, 67% pop drômoise. EDSR : brigades motorisées (Valence, Romans, Loriol, Malataverne), peloton autoroute Valence (Alpines A110). PSPG Tricastin.",CAT:"Gendarmerie",SCAT:"Groupement gendarmerie",gps:"44.9270, 4.8920"},
+  45:{n:"Groupement Gendarmerie Départementale – Ardèche",c:"Gendarmerie – groupement",a:"Caserne Rampon, Place du Champ de Mars, 07000 Privas",e:"nd (~400-500 estimé)",p:"Colonel commandant le groupement (nd).",i:"Couvre quasi-totalité du territoire ardéchois. 27+ brigades. Caserne Rampon accueille aussi DMD Ardèche. Brigade mobile Rosières (Sud-Ardèche) ouverte décembre 2025.",CAT:"Gendarmerie",SCAT:"Groupement gendarmerie",gps:"44.7370, 4.6000"},
+  50:{n:"PSPG Tricastin",c:"Gendarmerie – protection nucléaire",a:"Site nucléaire du Tricastin, 26700 Pierrelatte",e:"nd (classifié)",p:"nd",i:"Peloton Spécialisé de Protection de la Gendarmerie. Élite armée présente 24h/24. Formée au combat rapproché, contre-terrorisme et protection d'installation classée vitale (ICV). Illustre la militarisation effective d'un site industriel civil.",CAT:"Gendarmerie",SCAT:"PSPG – protection nucléaire",gps:"44.3810, 4.7570"},
+  46:{n:"Brigade Gendarmerie – Annonay",c:"Gendarmerie",a:"Annonay (07100)",e:"nd",p:"nd",i:"Brigade territoriale nord Ardèche. Bassin industriel d'Annonay (ST Composites, sous-traitants).",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"45.2390, 4.6670"},
+  47:{n:"Brigade Gendarmerie – Aubenas",c:"Gendarmerie",a:"37 route de Montélimar, 07200 Aubenas",e:"nd",p:"nd",i:"Brigade autonome sud Ardèche, 7j/7. Coordonne avec commissariat PN et PM locaux.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.6170, 4.6090"},
+  48:{n:"Brigade Gendarmerie – Tournon",c:"Gendarmerie",a:"Tournon-sur-Rhône (07300)",e:"nd",p:"nd",i:"Bassin Tournon / Tain-l'Hermitage. Sous-préfecture ardéchoise.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"45.0680, 4.8290"},
+  49:{n:"Gendarmerie – Le Teil",c:"Gendarmerie",a:"Quartier Champeaux, RN102, 07400 Le Teil",e:"nd",p:"nd",i:"Renforcée post-séisme M4.9 novembre 2019. Proche centrale nucléaire Cruas.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.5080, 4.7500"},
+  51:{n:"Gendarmerie – Bourg-Saint-Andéol",c:"Gendarmerie",a:"Bourg-Saint-Andéol (07700)",e:"nd",p:"nd",i:"Sud Ardèche, frontière Tricastin (~10 km du complexe nucléaire).",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.5300, 4.7580"},
+  "g-cheylard":{n:"Brigade Gendarmerie – Le Cheylard",c:"Gendarmerie",a:"Route de l'Eyrieux, 07160 Le Cheylard",e:"nd",p:"nd",i:"Bassin de l'Eyrieux, zone de montagne.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"45.0050, 4.4290"},
+  "g-thueyts":{n:"Brigade Gendarmerie – Thueyts",c:"Gendarmerie",a:"Thueyts (07330)",e:"nd",p:"nd",i:"Haute vallée de l'Ardèche, territoire volcanique isolé, ~550 m altitude.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.6770, 4.1970"},
+  "g-lanarce":{n:"Brigade Gendarmerie – Lanarce",c:"Gendarmerie",a:"Lanarce (07660)",e:"nd",p:"nd",i:"Plateau ardéchois, ~1 100 m altitude. Présence permanente de l'État en zone très isolée.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.7240, 3.8910"},
+  "g-stagr":{n:"Brigade Gendarmerie – Saint-Agrève",c:"Gendarmerie",a:"Saint-Agrève (07320)",e:"nd",p:"nd",i:"Plateau du Mézenc, ~1 000 m. Nord-est Ardèche.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"45.1490, 4.3990"},
+  "g-stfelic":{n:"Brigade Gendarmerie – Saint-Félicien",c:"Gendarmerie",a:"Saint-Félicien (07410)",e:"nd",p:"nd",i:"Centre-nord Ardèche, bassin du Doux.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"45.1960, 4.4630"},
+  "g-largent":{n:"Brigade Gendarmerie – Largentière",c:"Gendarmerie",a:"Largentière (07110)",e:"nd",p:"nd",i:"Sous-préfecture Largentière. Sud-ouest Ardèche, Cévennes.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.5400, 4.2830"},
+  "g-vans":{n:"Brigade Gendarmerie – Les Vans",c:"Gendarmerie",a:"Les Vans (07140)",e:"nd",p:"nd",i:"Extrême sud Ardèche.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.3960, 4.1300"},
+  "g-ruoms":{n:"Brigade Gendarmerie – Ruoms",c:"Gendarmerie",a:"Ruoms (07120)",e:"nd",p:"nd",i:"Gorges de l'Ardèche. Zone touristique intensive (millions de visiteurs en été).",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.4900, 4.3770"},
+  "g-villeneuv":{n:"Brigade Gendarmerie – Villeneuve-de-Berg",c:"Gendarmerie",a:"Villeneuve-de-Berg (07170)",e:"nd",p:"nd",i:"Plaine ardéchoise centrale.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.4850, 4.6700"},
+  "g-vallon":{n:"Brigade Gendarmerie – Vallon-Pont-d'Arc",c:"Gendarmerie",a:"Vallon-Pont-d'Arc (07150)",e:"nd",p:"nd",i:"Gorges de l'Ardèche, Pont d'Arc, grotte Chauvet. Renforcée en été.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.4110, 4.3950"},
+  "g-lamastre":{n:"Brigade Gendarmerie – Lamastre",c:"Gendarmerie",a:"Lamastre (07270)",e:"nd",p:"nd",i:"Vallée du Doux, Haut-Vivarais.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"45.1060, 4.5460"},
+  "g-satillieu":{n:"Brigade Gendarmerie – Satillieu",c:"Gendarmerie",a:"Satillieu (07290)",e:"nd",p:"nd",i:"Nord Ardèche, proche Loire.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"45.2190, 4.5940"},
+  "g-serrieres":{n:"Brigade Gendarmerie – Serrières",c:"Gendarmerie",a:"Serrières (07340)",e:"nd",p:"nd",i:"Nord Ardèche bord Rhône. Vignoble face à Condrieu.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"45.3010, 4.7520"},
+  "g-pouzin":{n:"Brigade Gendarmerie – Le Pouzin",c:"Gendarmerie",a:"73 rue Victor Hugo, 07250 Le Pouzin",e:"nd",p:"nd",i:"Confluent Drôme / Rhône côté ardéchois.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.7480, 4.7230"},
+  "g-ollieres":{n:"Brigade Gendarmerie – Ollières-sur-Eyrieux",c:"Gendarmerie",a:"Ollières-sur-Eyrieux (07360)",e:"nd",p:"nd",i:"Vallée de l'Eyrieux.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.8260, 4.6480"},
+  "g-stpierre":{n:"Brigade Gendarmerie – Saint-Pierreville",c:"Gendarmerie",a:"Saint-Pierreville (07190)",e:"nd",p:"nd",i:"Haute vallée de l'Eyrieux, montagne.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.8030, 4.5710"},
+  "g-viviers":{n:"Brigade Gendarmerie – Viviers",c:"Gendarmerie",a:"Viviers (07220)",e:"nd",p:"nd",i:"Rhône ardéchois sud. Ancienne cité épiscopale médiévale.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.4830, 4.8320"},
+  "g-vernoux":{n:"Brigade Gendarmerie – Vernoux-en-Vivarais",c:"Gendarmerie",a:"Vernoux-en-Vivarais (07240)",e:"nd",p:"nd",i:"Zone montagnarde centrale Ardèche, plateau du Coiron.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.8570, 4.5000"},
+  "g-lavoulte":{n:"Brigade Gendarmerie – La Voulte-sur-Rhône",c:"Gendarmerie",a:"La Voulte-sur-Rhône (07800)",e:"nd",p:"nd",i:"La Voulte, commune industrielle ardéchoise (Frégate Aero).",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.8000, 4.7980"},
+  "g-joyeuse":{n:"Brigade Gendarmerie – Joyeuse",c:"Gendarmerie",a:"Joyeuse (07260)",e:"nd",p:"nd",i:"Sud Ardèche, Cévennes ardéchoises.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.5590, 4.1850"},
+  "g-stpaulj":{n:"Brigade Gendarmerie – Saint-Paul-le-Jeune",c:"Gendarmerie",a:"Saint-Paul-le-Jeune (07460)",e:"nd",p:"nd",i:"Extrême sud Ardèche, frontière Gard.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.3140, 4.2240"},
+  "g-montelimar":{n:"Brigade Gendarmerie – Montélimar",c:"Gendarmerie",a:"Montélimar (26200)",e:"nd",p:"nd",i:"Compagnie Montélimar, communes péri-urbaines. Coordination avec commissariat PN et PM (37 agents).",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.5600, 4.7510"},
+  "g-nyons":{n:"Brigade Gendarmerie – Nyons",c:"Gendarmerie",a:"52 avenue Frédéric Mistral, 26110 Nyons",e:"nd",p:"nd",i:"Compagnie Nyons, Baronnies et Drôme provençale. Sous-préfecture.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.3580, 5.1400"},
+  "g-crest":{n:"Brigade Gendarmerie – Crest",c:"Gendarmerie",a:"188 avenue Jean Rabot, 26400 Crest",e:"nd",p:"nd",i:"Compagnie Crest, centre Drôme. Vallée de la Drôme.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.7310, 5.0120"},
+  "g-die":{n:"Brigade Gendarmerie – Die",c:"Gendarmerie",a:"Die (26150)",e:"nd",p:"nd",i:"Brigade et sous-préfecture Die. Diois et Vercors drômois.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.7540, 5.3690"},
+  "g-loriol":{n:"Brigade Gendarmerie – Loriol-sur-Drôme",c:"Gendarmerie",a:"Loriol-sur-Drôme (26270)",e:"nd",p:"nd",i:"Brigade motorisée EDSR sur A7. Nœud de transport stratégique.",CAT:"Gendarmerie",SCAT:"Brigade motorisée EDSR",gps:"44.7360, 4.8180"},
+  "g-pierrelatte":{n:"Brigade Gendarmerie – Pierrelatte",c:"Gendarmerie",a:"Pierrelatte (26700)",e:"nd",p:"nd",i:"Brigade au cœur du Tricastin. Coordination permanente avec PSPG de la centrale.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.3810, 4.7040"},
+  "g-donzere":{n:"Brigade Gendarmerie – Donzère",c:"Gendarmerie",a:"Donzère (26290)",e:"nd",p:"nd",i:"Sud Drôme, proche Tricastin.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.4320, 4.7260"},
+  "g-dieulefit":{n:"Brigade Gendarmerie – Dieulefit",c:"Gendarmerie",a:"Dieulefit (26220)",e:"nd",p:"nd",i:"Drôme provençale. Commune connue pour sa poterie et son accueil de réfugiés en 1940-44.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.5270, 5.0590"},
+  "g-grignan":{n:"Brigade Gendarmerie – Grignan",c:"Gendarmerie",a:"Grignan (26230)",e:"nd",p:"nd",i:"Extrême sud-est Drôme. Château de Grignan (Mme de Sévigné).",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.4190, 4.9040"},
+  "g-malataverne":{n:"Brigade Gendarmerie – Malataverne (EDSR)",c:"Gendarmerie",a:"Malataverne (26780)",e:"nd",p:"nd",i:"Brigade motorisée EDSR A7 sud. Proche Montélimar.",CAT:"Gendarmerie",SCAT:"Brigade motorisée EDSR",gps:"44.3640, 4.7970"},
+  "g-grandserre":{n:"Brigade Gendarmerie – Grand-Serre (nord Drôme)",c:"Gendarmerie",a:"Grand-Serre (26530)",e:"nd",p:"nd",i:"Nord Drôme, plaine de la Bièvre, frontière Isère.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"45.2460, 4.7700"},
+  "g-livron":{n:"Brigade Gendarmerie – Livron-sur-Drôme",c:"Gendarmerie",a:"Livron-sur-Drôme (26250)",e:"nd",p:"nd",i:"Rive drômoise du Rhône. Zone industrielle et logistique.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.7910, 4.8880"},
+  "g-romans":{n:"Brigade Gendarmerie – zone Romans",c:"Gendarmerie",a:"Zone Romans-sur-Isère (26)",e:"nd",p:"nd",i:"Zone Romans, compagnie Romans. EDSR présent.",CAT:"Gendarmerie",SCAT:"Brigade territoriale",gps:"44.3810, 5.0600"},
+  // ── CLUBS DE TIR ──
+  60:{n:"Ligue Tir Dauphiné Savoie",c:"Ligue régionale de tir",a:"74 route de Montélier, 26000 Valence",e:"nd",p:"nd",i:"Ligue régionale FFTir (Drôme, Ardèche, Isère, Savoie). Compétitions, homologation stands, formation cadres. Tir carabine, pistolet ISSF, TAR (Tir aux Armes Réglementaires).",CAT:"Club de tir",SCAT:"Ligue régionale",gps:"44.9280, 4.8950"},
+  61:{n:"CTSBLV – Cercle Tir Bourg-lès-Valence",c:"Club de tir – TAR",a:"Bourg-lès-Valence (26)",e:"nd",p:"nd",i:"TAR : armes de poing et épaule, 25 à 950 m. Pratiqué par militaires et policiers actifs et retraités. Affiliation FFTir.",CAT:"Club de tir",SCAT:"Club TAR",gps:"44.8950, 4.8750"},
+  62:{n:"Club Tir Sportif Montélimar (CTSM)",c:"Club de tir",a:"Route de Grignan, Granges-Gontardes (26290)",e:"nd",p:"nd",i:"ISSF carabine/pistolet. École de tir jeunes. Grand Prix de France 2018.",CAT:"Club de tir",SCAT:"Club compétition",gps:"44.5560, 4.7500"},
+  63:{n:"Association de Tir Romanaise",c:"Club de tir",a:"Romans-sur-Isère (26)",e:"nd",p:"nd",i:"Carabine, pistolet, tir à la volée. Romans : siège Framatome (1 500 salariés industrie nucléaire).",CAT:"Club de tir",SCAT:"Club sportif",gps:"45.0430, 5.0520"},
+  64:{n:"Amicale Laïque Romans – section tir",c:"Club de tir",a:"ZI Macaire, 7 avenue des Allobroges, 26100 Romans-sur-Isère",e:"nd",p:"nd",i:"Air comprimé, carabine, pistolet. Accessible PMR. École de tir dès 8 ans.",CAT:"Club de tir",SCAT:"Club sportif",gps:"45.0420, 5.0540"},
+  65:{n:"TS26 des Collines – Saint-Vallier / Saint-Uze",c:"Club de tir – TAR",a:"Saint-Uze / Saint-Vallier (26)",e:"nd",p:"Fondé 2020 par Marie-Laure, Philippe Caraux et Laurent Gaillart.",i:"TAR : armes de poing et épaule, 25 à 950 m. Séances mercredis 14h-20h, Salle Jean Jaurès, Saint-Uze.",CAT:"Club de tir",SCAT:"Club TAR",gps:"45.1720, 4.8200"},
+  66:{n:"Ball Trap Club Aouste-sur-Sye",c:"Tir aux plateaux",a:"Aouste-sur-Sye (26400)",e:"nd",p:"nd",i:"Ball-trap, fosses universelles, parcours, Compak. Discipline olympique.",CAT:"Club de tir",SCAT:"Ball-trap",gps:"44.8000, 5.0020"},
+  67:{n:"Stade Valentinois – Tir aux Plateaux",c:"Ball-trap – Valence",a:"Valence (26)",e:"nd",p:"nd",i:"Fondé 1968. 4 fosses universelles. Samedis janvier–mi-octobre. Initiation dès 12 ans.",CAT:"Club de tir",SCAT:"Ball-trap",gps:"44.8700, 4.8600"},
+  68:{n:"Club de Tir – Aubenas",c:"Club de tir",a:"Aubenas (07)",e:"nd",p:"nd",i:"Tir sportif sud Ardèche.",CAT:"Club de tir",SCAT:"Club sportif",gps:"44.6170, 4.6130"},
+  69:{n:"Club de Tir – Annonay",c:"Club de tir",a:"Annonay (07)",e:"nd",p:"nd",i:"Tir sportif nord Ardèche.",CAT:"Club de tir",SCAT:"Club sportif",gps:"45.2410, 4.6690"},
+  // ── FORMATION DÉFENSE ──
+  70:{n:"Lycée Marcel Gimond – Aubenas",c:"Formation / recrutement militaire",a:"Aubenas (07200)",e:"nd",p:"Chef d'établissement : nd.",i:"Partenaire CIRFA Drôme-Ardèche. Interventions régulières officiers et sous-officiers des 3 armes. Recrutement 117+ spécialités. LPM prévoit doublement des réservistes → intensification dans lycées.",CAT:"Formation défense",SCAT:"Lycée partenaire CIRFA",gps:"44.6180, 4.6140"},
+  71:{n:"Lycée Boissy d'Anglas – Annonay",c:"Formation / partenariat défense",a:"Annonay (07100)",e:"nd",p:"nd",i:"Partenaire CIRFA et GRETA formations défense-sécurité. Forum métiers sécurité civile.",CAT:"Formation défense",SCAT:"Lycée partenaire CIRFA",gps:"45.2440, 4.6700"},
+  73:{n:"Lycées Valence – Trinôme académique 1er Spahis",c:"Classes défense – Drôme",a:"Valence (26)",e:"nd",p:"Académie de Grenoble / Col. Christophe Maurin (1er Spahis).",i:"Dispositif Classes Défense Sécurité Globale (CDSG). Visites quartier Baquet, exercices pratiques, cérémonies commémoratives. Objectif : 'renforcer lien armée-nation', recruter réservistes. Doublement réservistes visé par LPM.",CAT:"Formation défense",SCAT:"Trinôme académique",gps:"44.9320, 4.8930"},
+  74:{n:"GRETA Ardèche-Drôme – formations défense/sécurité",c:"Formation professionnelle défense",a:"Lycée des Catalins, 24 avenue des Catalins, 26200 Montélimar",e:"nd",p:"nd",i:"Formations professionnelles : sécurité, nucléaire, défense. Relai CIRFA dans la formation continue. Passerelle vers emplois sécurité privée, forces armées, sécurité civile.",CAT:"Formation défense",SCAT:"Formation professionnelle",gps:"44.5600, 4.7560"},
+  75:{n:"Lycée Sacré-Cœur Privas – Classe défense",c:"Classe de défense – Ardèche",a:"Privas (07000)",e:"nd",p:"nd",i:"Partenariat gendarmerie/armée. CDSG (Classe de Défense et Sécurité Globale). Projet pédagogique pluriannuel avec unité marraine.",CAT:"Formation défense",SCAT:"CDSG",gps:"44.7380, 4.6050"},
+  76:{n:"Lycée Professionnel Le Teil – Bac Pro Défense/Sécurité",c:"Bac Pro Défense & Sécurité",a:"Le Teil (07400)",e:"nd",p:"nd",i:"Bac Pro Défense et Sécurité. 3 ans. Stages commissariats, casernes, entreprises sécurité. Débouchés : gendarme adjoint volontaire (GAV), militaire du rang, agent sécurité, sapeur-pompier.",CAT:"Formation défense",SCAT:"Bac Pro Défense-Sécurité",gps:"44.5140, 4.7480"},
+  77:{n:"La Bâtie-Rolland – Bac Pro Défense/Sécurité",c:"Bac Pro Défense & Sécurité",a:"La Bâtie-Rolland (26160)",e:"nd",p:"nd",i:"Établissement catholique sous contrat. Bac Pro Défense et Sécurité. Débouchés : police, gendarmerie, armée, sécurité privée.",CAT:"Formation défense",SCAT:"Bac Pro Défense-Sécurité",gps:"44.5580, 4.8750"},
+  78:{n:"Lycée Montélimar – Bac Pro Défense/Sécurité",c:"Bac Pro Défense & Sécurité",a:"Montélimar (26200)",e:"nd",p:"nd",i:"Bac Pro Défense et Sécurité nationale. Formations GRETA associées. Hub formation défense-sécurité du sud Drôme.",CAT:"Formation défense",SCAT:"Bac Pro Défense-Sécurité",gps:"44.5560, 4.7560"},
+  // ── SNU ──
+  snu1:{n:"FOL Ardèche – SNU (séjours de cohésion)",c:"SNU – organisateur séjours",a:"Fédération des Œuvres Laïques de l'Ardèche, Privas (07)",e:"nd",p:"nd",i:"FOL Ardèche a organisé des séjours SNU de cohésion en Drôme-Ardèche. SNU : 15-17 ans, séjour 12 jours obligatoire, programme incluant 'Défense, sécurité et résilience nationales'. 2024 : 80 000 jeunes en France. La FOL – association historiquement laïque et progressiste – devient opérateur d'un dispositif de militarisation de la jeunesse financé par l'État.",CAT:"SNU",SCAT:"Organisateur SNU",gps:"44.7360, 4.6090"},
+  snu2:{n:"Centre SNU – Montélimar / Drôme",c:"SNU – centre d'accueil",a:"Campus Montélimar Agglo, Montélimar (26)",e:"nd",p:"nd",i:"Centre d'accueil des séjours de cohésion SNU. 'Maisonnées' de 10-15 jeunes. Encadrement mêlant civils et militaires/anciens militaires. 'Temps républicains' : lever du drapeau, Marseillaise. Thématique défense obligatoire. Critiqué comme militarisation de la jeunesse déguisée en engagement citoyen.",CAT:"SNU",SCAT:"Centre SNU",gps:"44.5590, 4.7500"}
+};
+
+// ══════ TOOLTIP CARTE (identique v2, enrichi) ══════
+const tt=document.getElementById('tt'),ttn=document.getElementById('tt-n'),ttc=document.getElementById('tt-c'),tta=document.getElementById('tt-a'),tte=document.getElementById('tt-e'),ttp=document.getElementById('tt-p'),tti=document.getElementById('tt-i');
+const wrap=document.getElementById('svg-wrap'),mapsvg=document.getElementById('mapsvg');
+
+document.querySelectorAll('.s').forEach(el=>{
+  el.addEventListener('mouseenter',function(){
+    const id=this.getAttribute('data-id');
+    const d=D[id]||D[parseInt(id)];
+    if(!d)return;
+    ttn.textContent=d.n;
+    ttc.textContent=d.c||'';
+    tta.textContent=d.a||'';
+    tte.textContent=d.e&&d.e!=='nd'?'Effectifs : '+d.e:'';
+    ttp.textContent=d.p&&d.p!=='nd'?d.p:'';
+    tti.textContent=d.i||'';
+    tt.classList.add('vis');
+  });
+  el.addEventListener('mousemove',function(e){
+    const r=wrap.getBoundingClientRect();
+    let x=e.clientX-r.left+14,y=e.clientY-r.top-10;
+    if(x+270>r.width)x=e.clientX-r.left-284;
+    if(y<0)y=5;
+    tt.style.left=x+'px';tt.style.top=y+'px';
+  });
+  el.addEventListener('mouseleave',()=>tt.classList.remove('vis'));
+});
+
+// ══════ FILTRES (identique v2) ══════
+document.querySelectorAll('.fb').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+    const layer=this.getAttribute('data-layer');
+    document.querySelectorAll('.s').forEach(el=>{
+      const show=layer==='all'||el.getAttribute('data-layer')===layer;
+      el.style.opacity=show?'':'0.04';
+      el.style.pointerEvents=show?'':'none';
+    });
+  });
+});
+
+// ══════ ZOOM & PAN (identique v2) ══════
+let scale=1,ox=0,oy=0,dragging=false,sx=0,sy=0,sox=0,soy=0;
+const vbW=700,vbH=840;
+function applyTransform(){mapsvg.setAttribute('viewBox',`${ox} ${oy} ${vbW/scale} ${vbH/scale}`);document.getElementById('z-pct').textContent=Math.round(scale*100)+'%';}
+document.getElementById('z-in').addEventListener('click',()=>{scale=Math.min(scale*1.4,8);applyTransform();});
+document.getElementById('z-out').addEventListener('click',()=>{scale=Math.max(scale/1.4,1);if(scale<=1){ox=0;oy=0;}applyTransform();});
+document.getElementById('z-reset').addEventListener('click',()=>{scale=1;ox=0;oy=0;applyTransform();});
+wrap.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const factor=e.deltaY<0?1.25:0.8;
+  const nr=Math.min(Math.max(scale*factor,1),8);
+  const wRect=wrap.getBoundingClientRect();
+  const mx=(e.clientX-wRect.left)/wRect.width,my=(e.clientY-wRect.top)/wRect.height;
+  const cW=vbW/scale,cH=vbH/scale;
+  const focusX=ox+mx*cW,focusY=oy+my*cH;
+  scale=nr;
+  const nW=vbW/scale,nH=vbH/scale;
+  ox=Math.max(0,Math.min(vbW-nW,focusX-mx*nW));
+  oy=Math.max(0,Math.min(vbH-nH,focusY-my*nH));
+  applyTransform();
+},{passive:false});
+wrap.addEventListener('mousedown',e=>{if(e.button!==0)return;dragging=true;sx=e.clientX;sy=e.clientY;sox=ox;soy=oy;});
+window.addEventListener('mousemove',e=>{
+  if(!dragging)return;
+  const wRect=wrap.getBoundingClientRect();
+  const dx=(sx-e.clientX)/wRect.width*(vbW/scale);
+  const dy=(sy-e.clientY)/wRect.height*(vbH/scale);
+  const nW=vbW/scale,nH=vbH/scale;
+  ox=Math.max(0,Math.min(vbW-nW,sox+dx));
+  oy=Math.max(0,Math.min(vbH-nH,soy+dy));
+  applyTransform();
+});
+window.addEventListener('mouseup',()=>dragging=false);
+let lastTouchDist=null;
+wrap.addEventListener('touchstart',e=>{if(e.touches.length===2)lastTouchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);});
+wrap.addEventListener('touchmove',e=>{
+  if(e.touches.length===2){
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    if(lastTouchDist){const factor=d/lastTouchDist;scale=Math.min(Math.max(scale*factor,1),8);applyTransform();}
+    lastTouchDist=d;e.preventDefault();
+  }
+},{passive:false});
+wrap.addEventListener('touchend',()=>lastTouchDist=null);
+
+// ══════ TABLEAU ══════
+const COLORS={"Industrie":"#8e44ad","Forces armées":"#8B0000","Police nationale":"#1a3a6b","Police municipale":"#2c6fad","Gendarmerie":"#3d6bb5","Préfecture":"#c8960c","Renseignement":"#922b21","Formation défense":"#16a085","SNU":"#17a589","Club de tir":"#b8860b"};
+let curF='all';
+
+function bt(){
+  const tbody=document.getElementById('tbody');
+  const q=document.getElementById('ts').value.toLowerCase();
+  tbody.innerHTML='';
+  Object.entries(D).forEach(([id,d])=>{
+    if(!d.CAT)return;
+    if(curF!=='all'&&d.CAT!==curF)return;
+    const txt=[d.n,d.a||'',d.i||'',d.p||'',d.CAT,d.SCAT||''].join(' ').toLowerCase();
+    if(q&&!txt.includes(q))return;
+    const col=COLORS[d.CAT]||'#555';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><span class="badge" style="background:${col}">${d.CAT}</span></td>
+      <td style="font-size:10px;color:#666;white-space:nowrap">${d.SCAT||''}</td>
+      <td class="nm">${d.n}</td>
+      <td class="ad">${d.a||'—'}</td>
+      <td class="dr">${d.p&&d.p!=='nd'?d.p:'—'}</td>
+      <td class="gps">${d.gps||'—'}</td>
+      <td class="inf">${d.e&&d.e!=='nd'?'<strong>Effectifs :</strong> '+d.e+'<br>':''}${d.i||''}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function sf(btn){
+  document.querySelectorAll('.tf').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  curF=btn.getAttribute('data-f');
+  bt();
+}
+bt();
+</script>
+</body>
+</html>
